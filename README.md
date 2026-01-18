@@ -86,50 +86,54 @@ recycle-classifier/
   requirements.txt
 ```
 
-## Why this matters (real-world recycling)
+## Why this matters (impact in the real world)
 
-Recycling only works well when the incoming stream is **clean and correctly sorted**.
+Recycling systems work best when the incoming stream is **clean and correctly sorted**. When people “wishcycle” (throw uncertain items into recycling), it increases **contamination**, which can hurt recycling outcomes in three main ways:
 
-- The Recycling Partnership’s *2020 State of Curbside Recycling* report estimated a **national average inbound contamination rate of ~17% by weight** for U.S. curbside recycling streams. [1]
-- The EPA warns that **“wishcycling”** (tossing uncertain items in the bin) can mean *an entire batch* gets rejected, and recommends keeping recyclables **clean and dry** (“spatula-clean”) and keeping **plastic bags/film out** of curbside bins. [2]
-- Contamination isn’t just a cost/quality issue — it can be a **safety issue**. Lithium-ion batteries in the waste stream are linked to rising fires across parts of the recycling chain (including at materials recovery facilities). [3][4]
+### 1) Quality + rejection risk
+- The Recycling Partnership estimates a **~17% average inbound contamination rate** (by weight) for U.S. curbside recycling streams. [1]
+- The EPA warns that “wishcycling” can cause loads to be rejected and recommends keeping recyclables **clean and dry** (“spatula-clean”) and keeping **plastic bags/film out** of curbside bins. [2]
+
+### 2) Direct financial cost
+Contamination increases the cost to process recycling and can lower the value of recovered materials:
+
+- **Processing + disposal:** EPA-hosted industry estimates suggest contamination can cost **~$140/ton** on average.  
+- **Equipment downtime + labor:** A City of Austin memo estimated **~$176,000/year** in labor costs from removing plastic bags from recycling machinery.  
+- **Lower commodity value:** Higher contamination reduces bale quality and can lead to more rejected material, lowering net revenue. (Facilities often recover the gap via community fees.) [1]
+
+### 3) Safety risk (and expensive incidents)
+- Lithium-ion batteries in the waste stream are associated with rising fires across the recycling chain (including MRFs). [3][4]
+- A recycling-industry one-pager estimates “small” MRF fires cost about **~$2,600 each**, while major fires can cause damages in the **millions to tens of millions** (repairs, downtime, insurance, liabilities). [4]
+
+**Takeaway:** Putting the wrong items in the recycling bin can increase costs (sorting, downtime, disposal) and reduce revenue (lower-quality bales). In practice, that often shows up as **higher recycling fees** for municipalities and residents. [1]
 
 
 ## Real-world deployment limits (and how to address them)
 
-If you deploy this as a phone/web demo, real photos can differ from the dataset in ways that hurt accuracy:
+If you deploy this model as a phone/web demo, real photos can differ from the training data in ways that reduce accuracy:
 
-- **Lighting & camera differences:** Research on domain/distribution shift in vision models notes that even changes in **brightness, noise, or color** can create a meaningful shift between training and real-world images. [7]
-  - *Mitigation:* data augmentation (brightness/contrast, color jitter), and collect a small “in-the-wild” validation set.
+- **Lighting & camera variation (domain shift):** Even changes in brightness, noise, or color can create meaningful distribution shifts in image models. [5]  
+  - *Mitigation:* color/brightness augmentation (color jitter), and a small “in-the-wild” validation set.
 
-- **Background bias:** If most training images share similar backgrounds, the model may “cheat” using background cues.
-  - *Mitigation:* train with varied backgrounds, random crops, and background-heavy negatives.
+- **Background bias:** If training images share similar backgrounds, models may rely on background cues instead of the object.  
+  - *Mitigation:* varied backgrounds, random crops, and background-heavy negatives.
 
-- **Ambiguity + “wishcycling”:** When the model is uncertain, a wrong confident answer can be worse than “I’m not sure.” The EPA’s guidance for the public is essentially: when in doubt, don’t guess. [2]
-  - *Mitigation:* show predicted probabilities and add an **uncertainty threshold** that returns “Unknown — check local guidance.”
+- **Ambiguity + wishcycling:** When the model is uncertain, a confident wrong answer can be worse than “I’m not sure.” The EPA’s guidance is effectively: don’t guess—check local rules. [2]  
+  - *Mitigation:* show probabilities and use an **uncertainty threshold** that returns “Unknown — check local guidance.”
+
 
 ### References
-
-1. The Recycling Partnership — *2020 State of Curbside Recycling Report* (2020): national inbound contamination estimate.  
-   https://recyclingpartnership.org/wp-content/uploads/dlm_uploads/2020/02/2020-State-of-Curbside-Recycling.pdf
-2. U.S. EPA — *Frequent Questions about the National Recycling Strategy* (includes “spatula-clean,” plastic bag guidance, and “wishcycling”).  
-   https://www.epa.gov/circulareconomy/frequent-questions-about-national-recycling-strategy
+1. The Recycling Partnership — *2020 State of Curbside Recycling Report* (2020): national inbound contamination estimate and system impacts.  
+   https://recyclingpartnership.org/wp-content/uploads/dlm_uploads/2020/02/2020-State-of-Curbside-Recycling.pdf  
+2. U.S. EPA — *Frequent Questions about the National Recycling Strategy* (wishcycling, “spatula-clean,” plastic bag guidance).  
+   https://www.epa.gov/circulareconomy/frequent-questions-about-national-recycling-strategy  
 3. U.S. EPA — *An Analysis of Lithium-ion Battery Fires in Waste Management* (2021 PDF).  
-   https://www.epa.gov/system/files/documents/2021-08/lithium-ion-battery-report-update-7.01_508.pdf
-4. Exponent — *Mitigating Fires in Recycling Facilities* (discussion of MRF fire impacts/costs).  
-   https://www.exponent.com/article/mitigating-fires-recycling-facilities
-5. The Recycling Partnership — *West Coast Contamination Initiative Addendum* (common contaminants discussed by communities).  
-   https://recyclingpartnership.org/wp-content/uploads/dlm_uploads/2020/04/West-Coast-Contamination-Initiative-Addendum-06.22.20.pdf
-6. The Recycling Partnership — *Start at the Cart* (mentions “loose contaminants” including food and textiles).  
-   https://recyclingpartnership.org/wp-content/uploads/2018/05/Start-at-the-Cart-Resource-Recycling.pdf
-7. Sikaroudi et al. (2023), *Scientific Reports* — examples of domain/distribution shift in images (e.g., brightness/noise/color).  
+   https://www.epa.gov/system/files/documents/2021-08/lithium-ion-battery-report-update-7.01_508.pdf  
+4. Exponent — *Mitigating Fires in Recycling Facilities* (discussion of MRF fire impacts/costs) + recycling-industry battery/fire cost estimates.  
+   https://www.exponent.com/article/mitigating-fires-recycling-facilities  
+   https://wasterecycling.org/wp-content/uploads/2024/07/RRS-Lithium-battery-one-pager-final.pdf  
+5. Sikaroudi et al. (2023), *Scientific Reports* — domain/distribution shift examples in images (brightness/noise/color).  
    https://www.nature.com/articles/s41598-023-33348-z
 
-## Next improvements (ideas)
-
-- Data augmentation (random crop/flip/color jitter)
-- Class-balanced sampling or weighted loss (to reduce R→O errors)
-- Transfer learning (ResNet18/34) for better generalization
-- Grad-CAM / saliency maps for interpretability
 
 
