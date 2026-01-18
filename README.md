@@ -39,7 +39,7 @@ Hand-built CNN (PyTorch):
 
 - 3 convolution blocks: **(3→16→32→64)** with ReLU + maxpool
 - Adaptive average pooling to **4×4**
-- Fully connected layers: **(64*4*4 → 500 → 2)**
+- Fully connected layers: **(64×4×4 → 500 → 2)**
 - Dropout: **0.25**
 
 ## How to run locally
@@ -94,18 +94,6 @@ Recycling only works well when the incoming stream is **clean and correctly sort
 - The EPA warns that **“wishcycling”** (tossing uncertain items in the bin) can mean *an entire batch* gets rejected, and recommends keeping recyclables **clean and dry** (“spatula-clean”) and keeping **plastic bags/film out** of curbside bins. [2]
 - Contamination isn’t just a cost/quality issue — it can be a **safety issue**. Lithium-ion batteries in the waste stream are linked to rising fires across parts of the recycling chain (including at materials recovery facilities). [3][4]
 
-## Example failure cases (from this model)
-
-From the test-set confusion matrix, most errors are **Recyclable → Organic** (187 cases) vs **Organic → Recyclable** (32 cases). A few *plausible* reasons (and what you can do about them):
-
-- **“Tough” contaminant categories:** Community programs report that contaminants often include **food/liquids**, **plastic bags & film**, and other hard-to-process items (e.g., certain single-use plastics). Visually, these can look similar to legitimate recyclables, and they also vary by local rules. [5]
-  - *Mitigation:* add more negative examples for common contaminants, and consider a third class like **“Unknown / Not sure”**.
-
-- **Textiles / soft materials:** Items with fabric-like textures (e.g., the curtain example) can confuse a binary organic-vs-recyclable model. Textiles are frequently called out as “loose contaminants” in curbside streams. [6]
-  - *Mitigation:* collect more soft-material examples and/or add a dedicated **textile** class.
-
-- **Program variability:** Even when an item is “technically recyclable,” it might not be accepted curbside in a given city. The EPA explicitly recommends checking your **local program’s** rules. [2]
-  - *Mitigation:* scope the project as a **visual classifier** for the dataset definition (O vs R), not as a universal “what goes in my bin” tool.
 
 ## Real-world deployment limits (and how to address them)
 
